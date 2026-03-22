@@ -1,0 +1,19 @@
+# Root ignore
+.env*
+.venv/
+
+# Python/backend secrets
+backend/.env
+backend/firebase-credentials.json
+backend/__pycache__/
+*.pyc
+
+# Node/Next
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
