@@ -13,8 +13,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Active-VRM Dashboard",
-  description: "Evidence-based material change tracker for vendor risk monitoring",
+  title: "Trust Pulse Dashboard",
+  description: "Live vendor intelligence for faster, safer decisions.",
 };
 
 export default function RootLayout({

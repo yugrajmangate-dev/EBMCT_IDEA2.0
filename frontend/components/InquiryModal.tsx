@@ -34,7 +34,7 @@ function buildDraft(
 ): string {
   const incidentTime = formatIncidentTime(eventTimestampMs);
 
-  return `Subject: URGENT: SLA Impact & Risk Alert - ${vendorName}\n\nHi ${vendorName} Support Team,\n\nOur evidence-based Active-VRM monitor has detected a material risk score of ${riskScore}/100 associated with your services.\n\nObserved signal at ${incidentTime}:\n"${riskDescription}"\n\nGiven our SLA and operational resilience obligations, please provide within one business day:\n1) confirmed root cause\n2) business impact and affected services\n3) immediate mitigation actions in progress\n4) estimated time to full resolution (ETR)\n\nPlease include evidence that confirms whether service availability, transaction integrity, or client data obligations were impacted.\n\nRegards,\nVendor Risk Management Office\nActive-VRM Monitoring Team`;
+  return `Subject: URGENT: SLA Impact & Risk Alert - ${vendorName}\n\nHi ${vendorName} Support Team,\n\nOur evidence-based Trust Pulse monitor has detected a material risk score of ${riskScore}/100 associated with your services.\n\nObserved signal at ${incidentTime}:\n"${riskDescription}"\n\nGiven our SLA and operational resilience obligations, please provide within one business day:\n1) confirmed root cause\n2) business impact and affected services\n3) immediate mitigation actions in progress\n4) estimated time to full resolution (ETR)\n\nPlease include evidence that confirms whether service availability, transaction integrity, or client data obligations were impacted.\n\nRegards,\nVendor Risk Management Office\nTrust Pulse Monitoring Team`;
 }
 
 export function InquiryModal({

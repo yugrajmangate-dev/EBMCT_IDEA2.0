@@ -137,6 +137,14 @@ export default function Home() {
   } | null>(null);
   const [flashedEventIds, setFlashedEventIds] = useState<Set<string>>(new Set());
   const previousEventIdsRef = useRef<string[]>([]);
+  const flashTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  useEffect(() => {
+    return () => {
+      flashTimeoutsRef.current.forEach((timer) => clearTimeout(timer));
+      flashTimeoutsRef.current.clear();
+    };
+  }, []);
 
   useEffect(() => {
     if (displayEvents.length === 0) {
@@ -162,15 +170,36 @@ export default function Home() {
       return merged;
     });
 
-    const timer = setTimeout(() => {
-      setFlashedEventIds((prev) => {
-        const merged = new Set(prev);
-        nextIds.forEach((id) => merged.delete(id));
-        return merged;
-      });
-    }, 1800);
+    nextIds.forEach((id) => {
+      const existing = flashTimeoutsRef.current.get(id);
+      if (existing) {
+        clearTimeout(existing);
+      }
 
-    return () => clearTimeout(timer);
+      const timer = setTimeout(() => {
+        setFlashedEventIds((prev) => {
+          if (!prev.has(id)) {
+            return prev;
+          }
+          const merged = new Set(prev);
+          merged.delete(id);
+          return merged;
+        });
+        flashTimeoutsRef.current.delete(id);
+      }, 1800);
+
+      flashTimeoutsRef.current.set(id, timer);
+    });
+
+    return () => {
+      nextIds.forEach((id) => {
+        const timer = flashTimeoutsRef.current.get(id);
+        if (timer) {
+          clearTimeout(timer);
+          flashTimeoutsRef.current.delete(id);
+        }
+      });
+    };
   }, [displayEvents]);
 
   useEffect(() => {
@@ -305,8 +334,8 @@ export default function Home() {
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-slate-700/70 bg-slate-900/70 px-5 py-4 backdrop-blur">
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-cyan-300">Active-VRM</p>
-            <h1 className="mt-1 text-2xl font-semibold text-slate-100">Evidence-Based Material Change Tracker</h1>
+            <p className="text-xs uppercase tracking-[0.22em] text-cyan-300">Trust Pulse</p>
+            <h1 className="mt-1 text-2xl font-semibold text-slate-100">Live vendor intelligence for faster, safer decisions.</h1>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="flex items-center gap-2 rounded-full border border-slate-600/70 bg-slate-950/50 px-3 py-1 text-xs text-slate-300">
@@ -342,7 +371,7 @@ export default function Home() {
             </button>
             <div className="flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Live Risk Intelligence
+              Trust Pulse Live
             </div>
           </div>
         </header>

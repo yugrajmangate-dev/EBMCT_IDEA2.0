@@ -5,6 +5,16 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const MAX_LOG_BYTES = 128 * 1024;
+
+function appendBoundedLog(current: string, nextChunk: Buffer): string {
+  const combined = current + nextChunk.toString();
+  if (combined.length <= MAX_LOG_BYTES) {
+    return combined;
+  }
+  return combined.slice(combined.length - MAX_LOG_BYTES);
+}
+
 function summarizeRun(stdout: string, stderr: string): string {
   const dbAlerts = (stdout.match(/\[DB\] Added risk event/g) ?? []).length;
   const dbUpserts = (stdout.match(/\[DB\] Upserted vendors\//g) ?? []).length;
@@ -65,24 +75,38 @@ export async function POST() {
   return new Promise<Response>((resolve) => {
     const child = spawn(pythonPath, [enginePath], {
       cwd: path.dirname(enginePath),
-      env: process.env,
+      // Ensure this API route always triggers a one-shot simulation run.
+      env: { ...process.env, ENGINE_LOOP_INTERVAL_SECONDS: "0" },
       stdio: ["ignore", "pipe", "pipe"],
     });
 
     let stdout = "";
     let stderr = "";
+    let settled = false;
+
+    const finalize = (response: Response) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timeout);
+      child.stdout.removeAllListeners();
+      child.stderr.removeAllListeners();
+      child.removeAllListeners();
+      resolve(response);
+    };
 
     child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
+      stdout = appendBoundedLog(stdout, chunk);
     });
 
     child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
+      stderr = appendBoundedLog(stderr, chunk);
     });
 
     const timeout = setTimeout(() => {
-      child.kill();
-      resolve(
+      child.kill("SIGTERM");
+      finalize(
         NextResponse.json(
           {
             ok: false,
@@ -96,12 +120,14 @@ export async function POST() {
     }, 120000);
 
     child.on("close", (code) => {
-      clearTimeout(timeout);
+      if (settled) {
+        return;
+      }
       const durationMs = Date.now() - startedAt;
       const summary = summarizeRun(stdout, stderr);
 
       if (code === 0) {
-        resolve(
+        finalize(
           NextResponse.json({
             ok: true,
             message: "Simulation completed.",
@@ -111,7 +137,7 @@ export async function POST() {
           })
         );
       } else {
-        resolve(
+        finalize(
           NextResponse.json(
             {
               ok: false,
@@ -128,8 +154,7 @@ export async function POST() {
     });
 
     child.on("error", (error) => {
-      clearTimeout(timeout);
-      resolve(
+      finalize(
         NextResponse.json(
           {
             ok: false,
