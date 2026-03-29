@@ -1,6 +1,6 @@
-# 🚀 Active-VRM (Evidence-Based Material Change Tracker)
+# Trust Pulse
 
-> A proactive vendor risk management dashboard that tracks third-party SLA health, monitors live threat alerts, and uses AI to automate vendor communication during critical incidents.
+Live vendor intelligence for faster, safer decisions.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -8,79 +8,104 @@
 [![Python](https://img.shields.io/badge/Python-Backend-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Gemini](https://img.shields.io/badge/GenAI-Gemini_Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 
-## ✨ Description
-Active-VRM is a working fintech-style demo built to showcase **real-time risk intelligence** and **automated remediation workflows** for third-party vendor oversight.
+## Overview
 
-The platform continuously evaluates vendor risk from SLA and OSINT-like signals, streams updates into Firestore, and reflects those updates in a live dashboard without manual refresh.
+Trust Pulse is a real-time vendor risk intelligence platform for financial operations, risk, and compliance teams.
 
-This project was designed for hackathon execution speed while keeping an enterprise-ready architecture:
-- decoupled backend risk engine
-- real-time frontend snapshot listeners
-- AI-assisted communication flow for remediation
+It continuously evaluates third-party risk signals, updates a live dashboard, and accelerates response with AI-assisted inquiry drafting.
 
-## 🧠 Elevator Pitch
-Banks cannot wait for post-incident reports. Active-VRM detects material changes in vendor risk as they happen, visualizes impact in real time, and generates immediate, contextual inquiry drafts to accelerate incident response.
+## Why It Matters
 
-## 🏗️ Architecture
-```text
-Python Risk Engine (Gemini + mock signals)
-      -> writes vendors + risk_events
-      -> Firestore
-      -> Next.js Dashboard (onSnapshot listeners)
-      -> Live vendor grid, alerts, metrics, AI inquiry workflow
-```
+Most organizations discover vendor risk too late, after service impact has already reached customers or operations.
 
-## 🌟 Key Features
-### 1) Dynamic Vendor Grid
-- Tracks risk score, SLA baseline, and vendor status (`Safe`, `Warning`, `Critical`)
-- Includes trend sparklines with dramatic historical movement for demo storytelling
-- Supports **search, filter, and sort** controls for scalable ops feel
+Trust Pulse shifts teams from reactive reporting to proactive monitoring by delivering:
 
-### 2) Live Alert Feed
-- Streams latest `risk_events` from Firestore in real time
-- Highlights newly arriving alerts to draw attention during demos
-- Displays event severity, type, timestamp, and contextual alert narrative
+- live risk status for each vendor
+- immediate alerting when risk changes materially
+- one-click remediation workflow support
 
-### 3) AI-Powered Remediation
-- `Generate Inquiry` opens an AI-style modal with a short "thinking" phase
-- Drafts contextual, professional vendor communications from active signals
-- Keeps human-in-the-loop editing before sending
+## Core Capabilities
 
-### 4) Executive Metrics
+### 1) Live Vendor Grid
+
+- Monitors each vendor with a clear status: Safe, Warning, Critical
+- Displays risk trend sparkline and current score
+- Supports fast search, filter, and sort
+
+### 2) Real-Time Alert Feed
+
+- Streams latest `risk_events` from Firestore without refresh
+- Highlights newly arrived events to focus operator attention
+- Shows severity, type, description, and timestamp context
+
+### 3) AI-Assisted Inquiry Workflow
+
+- `Generate Inquiry` creates a professional draft message for vendor escalation
+- Keeps human review in control before sending
+- Reduces response preparation time during incidents
+
+### 4) Executive Monitoring Metrics
+
 - Total vendors monitored
 - Active critical alerts
 - Average system health
-- Estimated revenue at risk per hour (business impact lens)
+- Estimated revenue at risk per hour
 
-### 5) Simulation Trigger
-- `Run Simulation` button triggers backend execution via local API route
-- Returns status, duration, and concise run summary in header for judge-facing clarity
+### 5) Controlled Simulation Run
 
-## 🧰 Tech Stack
+- `Run Simulation` triggers the backend risk cycle from the UI
+- Returns run outcome, duration, and concise summary
+
+## Architecture
+
+```text
+Python Risk Engine (Gemini + mock SLA/OSINT signals)
+      -> writes vendors + risk_events
+      -> Firestore
+      -> Next.js Dashboard (onSnapshot listeners)
+      -> Live UI updates + inquiry workflow
+```
+
+## Tech Stack
+
 ### Frontend
+
 - Next.js 16 (App Router)
 - React 19
+- TypeScript
 - Tailwind CSS 4
 - Recharts
 - Lucide React
 - Firebase Web SDK (Firestore)
 
 ### Backend
-- Python 3.x
+
+- Python 3.11+
 - firebase-admin
 - google-generativeai
 - python-dotenv
 
 ### Data Layer
-- Firebase Firestore (real-time snapshots)
 
-## 📁 Project Structure
+- Firebase Firestore real-time collections (`vendors`, `risk_events`)
+
+## Reliability Notes
+
+Recent hardening added safeguards for local simulation stability:
+
+- bounded child-process stdout/stderr buffering in the simulation API route
+- deterministic one-shot simulation execution from API calls
+- improved timer lifecycle cleanup in UI event highlighting
+
+These changes reduce memory pressure and avoid runaway process behavior during repeated demo runs.
+
+## Project Structure
+
 ```text
 idea2.0/
 ├─ backend/
 │  ├─ engine.py
 │  ├─ .env
-│  ├─ .env.example
 │  └─ requirements.txt
 ├─ frontend/
 │  ├─ app/
@@ -91,24 +116,27 @@ idea2.0/
 │  ├─ lib/
 │  └─ .env.local
 ├─ docs/screenshots/
+├─ CONTEXT.md
 └─ README.md
 ```
 
-## 🛠️ Getting Started
+## Quick Start
+
 ### Prerequisites
+
 - Node.js 18+
-- Python 3.11+ recommended
+- Python 3.11+
 - Firebase project with Firestore enabled
 - Gemini API key
 
-### 1) Clone and install
+### 1) Install frontend dependencies
+
 ```bash
-git clone <YOUR_REPO_URL>
-cd idea2.0
 npm --prefix frontend install
 ```
 
-### 2) Backend setup
+### 2) Create Python environment and install backend dependencies
+
 ```bash
 python -m venv .venv
 # Windows
@@ -116,7 +144,10 @@ python -m venv .venv
 pip install -r backend/requirements.txt
 ```
 
+### 3) Configure backend environment
+
 Create `backend/.env`:
+
 ```env
 GEMINI_API_KEY="your_gemini_key"
 GOOGLE_MODEL="gemini-2.5-flash"
@@ -126,13 +157,12 @@ FIRESTORE_DATABASE_ID="default"
 ENGINE_LOOP_INTERVAL_SECONDS=0
 ```
 
-Place your Firebase Admin JSON key at:
-```text
-backend/firebase-credentials.json
-```
+Place service account file at `backend/firebase-credentials.json`.
 
-### 3) Frontend setup
+### 4) Configure frontend environment
+
 Create `frontend/.env.local`:
+
 ```env
 NEXT_PUBLIC_FIREBASE_API_KEY="your_api_key"
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your_project.firebaseapp.com"
@@ -143,63 +173,36 @@ NEXT_PUBLIC_FIREBASE_APP_ID="your_app_id"
 NEXT_PUBLIC_FIREBASE_DATABASE_ID="default"
 ```
 
-### 4) Run locally
+### 5) Run locally
+
 ```bash
-# Terminal 1 (frontend)
+# Terminal 1
 npm --prefix frontend run dev
 
-# Terminal 2 (backend)
+# Terminal 2
 python backend/engine.py
 ```
 
-## 👀 Can I See the Web App Just by Cloning?
-Yes. After cloning, installing dependencies, and adding the required environment values, you can run the app locally and view it at:
+Open `http://localhost:3000`.
 
-- `http://localhost:3000` (or the next available port)
+## Deployment Guidance
 
-## 🎬 Demo Script (Fast)
-1. Open dashboard in browser.
-2. Click `Run Simulation`.
-3. Watch header status update (`success`, `duration`, `summary`).
-4. Observe live alert feed and vendor score/status transitions.
-5. Open `Generate Inquiry` to showcase AI-assisted remediation flow.
+Recommended production split:
 
-## 🖼️ Screenshots
-Add your screenshots to `docs/screenshots/` using these names for instant rendering:
-
-- `dashboard-overview.png`
-- `vendor-grid-alert-feed.png`
-- `ai-inquiry-modal.png`
-- `simulation-success-header.png`
-
-Then they will render here:
-
-![Dashboard Overview](docs/screenshots/dashboard-overview.png)
-![Vendor Grid and Live Feed](docs/screenshots/vendor-grid-alert-feed.png)
-![AI Inquiry Modal](docs/screenshots/ai-inquiry-modal.png)
-![Simulation Header Status](docs/screenshots/simulation-success-header.png)
-
-## 🌍 Deployment
-### Live Project URL
-> Add this once deployed:
-
-`https://your-live-url-here`
-
-### Recommended deployment split
-- Frontend: Vercel (Next.js)
-- Backend: Render/Railway/Fly.io (Python worker/API)
+- Frontend: Vercel
+- Backend Python service/worker: Render or Railway
 - Database: Firebase Firestore
 
-> Note: GitHub Pages is static hosting and does not run this project end-to-end because this demo uses a server route and a Python backend process.
+Note: The local simulation route that spawns Python is meant for local demos. For production, expose backend simulation via a hosted API endpoint and call that endpoint from the frontend.
 
-## 🔮 Future Scope
-- Visual dependency/blast-radius graph: map vendor outage impact on internal systems.
-- Deep evidence view: per-alert source snippets and machine-readable audit trail.
-- Vendor detail drilldown: 30-day SLA vs actual trend + compliance posture panel.
-- Deployed GenAI endpoint for real-time inquiry generation in production.
+## Demo Flow (2 Minutes)
 
-## 🤝 Team Notes
-This repository is optimized for hackathon demonstrations and rapid iteration, while preserving clean modular boundaries for post-hackathon hardening.
+1. Open dashboard and show vendor statuses.
+2. Trigger `Run Simulation`.
+3. Show live alert feed updates and score changes.
+4. Open `Generate Inquiry` on a risky vendor.
+5. Close with business value: faster detection, faster response, safer decisions.
 
-## 📜 License
-Add your preferred license (MIT/Apache-2.0) before publishing.
+## License
+
+Add your preferred license before publishing publicly.

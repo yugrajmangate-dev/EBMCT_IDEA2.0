@@ -135,8 +135,12 @@ Headlines:
 """.strip()
 
     print(f"[AI] Evaluating risk for {vendor_name}...")
-    response = model.generate_content(prompt)
-    text = response.text if response and response.text else ""
+    text = ""
+    try:
+        response = model.generate_content(prompt)
+        text = response.text if response and response.text else ""
+    except Exception as exc:
+        print(f"[AI] Warning: Model request failed for {vendor_name}: {exc}")
 
     parsed = _safe_parse_json(text)
     if parsed and isinstance(parsed.get("risk_score"), (int, float)):
